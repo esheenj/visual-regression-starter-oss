@@ -48,7 +48,7 @@ export function assessPixels(baseText, candidateText, settings = {}) {
   }
   const pct = Number((100 * different / total).toFixed(3));
   return {
-    verdict: pct <= limit ? "PASS" : "REVIEW",
+    verdict: (100 * different / total) <= limit ? "PASS" : "REVIEW",
     reason: different ? "PIXELS_DIFFER" : "IDENTICAL_WITHIN_TOLERANCE",
     differentPixels: different, totalPixels: total, percentage: pct,
     rectangle: different ? { x1: minCol, y1: minRow, x2: maxCol, y2: maxRow } : null

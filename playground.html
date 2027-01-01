@@ -57,7 +57,8 @@ button{cursor:pointer;font-weight:750}
 <div><label for="tolerance">Per-channel tolerance</label>
 <input id="tolerance" type="number" value="0" min="0" max="255" step="1"></div>
 <div><label for="allowed">Allowed changed pixels (%)</label>
-<input id="allowed" type="number" value="0" min="0" max="100" step="1"></div>
+<input id="allowed" type="number" value="0" min="0" max="100" step="any"></div>
+<p>Percentage limits may be fractional (0–100). Verdicts use the unrounded ratio; displayed percentages round to three decimals.</p>
 <button id="compare" type="button">Compare locally</button>
 <button id="reset" type="button">Reset examples</button>
 </div>

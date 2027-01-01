@@ -8,11 +8,11 @@ function setExample(){
  $("#baseline").value=baselineP3;
  $("#candidate").value=presets[$("#example").value]??oneChangeP3;
 }
-function bounds(selector,max){
+function bounds(selector,max,integer=true){
  const field=$(selector);
  const value=Number(field.value);
- if(!field.value.trim()||!Number.isSafeInteger(value)||value<0||value>max)
-  throw new PixelFault("The example bounds must be whole numbers in range.");
+ if(!field.value.trim()||!Number.isFinite(value)||(integer&&!Number.isSafeInteger(value))||value<0||value>max)
+  throw new PixelFault("The example bounds must be in range; channel tolerance must be a whole number.");
  return value;
 }
 function getInput(selector){
@@ -46,7 +46,7 @@ function inspect(){
   const baseline=getInput("#baseline");
   const candidate=getInput("#candidate");
   const tolerance=bounds("#tolerance",255);
-  const allowedPercentage=bounds("#allowed",100);
+  const allowedPercentage=bounds("#allowed",100,false);
   // The same validated pure comparison used in the Node CLI.
   const result=assessPixels($("#baseline").value,$("#candidate").value,{tolerance,allowedPercentage});
   if(result.verdict==="BLOCKED"){
@@ -75,7 +75,7 @@ function inspect(){
   }
  }catch(error){
   $("#error").textContent=error instanceof PixelFault?
-   "Invalid fictional P3 sample or comparison bounds. Check the format, size, RGB values and whole-number limits.":
+   "Invalid fictional P3 sample or comparison bounds. Check the format, size, RGB values and limits (whole-number channel tolerance).":
    "Could not compare this example.";
  }
 }

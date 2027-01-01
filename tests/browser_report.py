@@ -122,5 +122,34 @@ class FictionalReportBrowserTests(unittest.TestCase):
                 self.assertLessEqual(result["scrollWidth"],result["viewport"])
                 self.assertEqual(result["sections"],2)
 
+
+    def test_fractional_percentage_limits_and_invalid_recovery(self):
+        self.page.goto(self.origin+"/playground.html")
+        channels=["0"]*(32*32*3)
+        header="P3\n32 32\n255\n"
+        self.page.locator("#baseline").fill(header+" ".join(channels))
+        channels[0]="1"
+        self.page.locator("#candidate").fill(header+" ".join(channels))
+        for limit,verdict in (("0.0976","REVIEW"),("0.09765625","PASS"),("0.0977","PASS")):
+            self.page.locator("#allowed").fill(limit)
+            self.page.locator("#compare").click()
+            expect(self.page.locator("#error")).to_have_text("")
+            expect(self.page.locator("#summary")).to_contain_text(verdict)
+            expect(self.page.locator("#summary")).to_contain_text("(0.098%)")
+        for invalid in ("","-1","101"):
+            self.page.locator("#allowed").fill(invalid)
+            self.page.locator("#compare").click()
+            expect(self.page.locator("#error")).to_contain_text("Invalid fictional P3")
+            expect(self.page.locator("#summary")).to_have_text("No comparison yet.")
+            self.assertEqual(self.page.locator("#candidate-grid .pixel").count(),0)
+        self.page.locator("#allowed").fill("0.1")
+        self.page.locator("#tolerance").fill("0.5")
+        self.page.locator("#compare").click()
+        expect(self.page.locator("#error")).to_contain_text("Invalid fictional P3")
+        self.page.locator("#reset").click()
+        expect(self.page.locator("#error")).to_have_text("")
+        expect(self.page.locator("#allowed")).to_have_value("0")
+        expect(self.page.locator("#summary")).to_contain_text("REVIEW")
+
 if __name__=="__main__":
     unittest.main(verbosity=2)
